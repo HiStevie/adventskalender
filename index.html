@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Adventskalender</title>
+<meta name="theme-color" content="#13213a">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧦</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
@@ -48,12 +50,11 @@
     display: flex; align-items: center; justify-content: center;
     padding: max(16px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
              max(16px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
-    overflow: hidden;
   }
 
   /* ---------- Strumpan ---------- */
   .stocking {
-    position: absolute;
+    position: fixed;
     left: 50%; top: 50%;
     width: min(56vw, 260px, 55vh);
     transform: translate(-50%, -30%);
@@ -98,7 +99,8 @@
     opacity: 0;
   }
   @supports (height: 100dvh) { .calendar { --H: calc(100dvh - 32px); } }
-  .calendar.shown { opacity: 1; }
+  .calendar { pointer-events: none; }
+  .calendar.shown { opacity: 1; pointer-events: auto; }
   .cal-wrap { position: relative; z-index: 2; }
   .stocking.behind { z-index: 1; }
 
@@ -316,7 +318,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .stocking { display: none; }
-    .calendar { opacity: 1; transform: none; }
+    .calendar { opacity: 1; transform: none; pointer-events: auto; }
     .flake { display: none; }
   }
 </style>
@@ -359,7 +361,14 @@
       <rect x="46" y="14" width="118" height="62" rx="5" fill="#c4122f" filter="url(#felt)"/>
       <rect x="46" y="66" width="118" height="10" rx="3" fill="#000" opacity=".12"/>
       <!-- öppning -->
-      <ellipse cx="105" cy="15" rx="58" ry="4" fill="#7d0a1d"/>
+      <defs>
+        <radialGradient id="hole" cx="50%" cy="35%" r="60%">
+          <stop offset="0" stop-color="#2a0309"/>
+          <stop offset="1" stop-color="#6d0918"/>
+        </radialGradient>
+      </defs>
+      <ellipse cx="105" cy="16" rx="57" ry="7" fill="url(#hole)"/>
+      <path d="M48 16 A57 7 0 0 0 162 16" fill="none" stroke="#e0354f" stroke-width="2" opacity=".8"/>
       <!-- ögla -->
       <path d="M54 16 C40 2 50 -4 62 6 C66 10 62 16 58 17" fill="none" stroke="#d0142f" stroke-width="5" stroke-linecap="round"/>
     </svg>
@@ -417,7 +426,7 @@
     slot.innerHTML = `
       <div class="inside ${d.insideClass || ""}">${d.inside}</div>
       ${d.state !== "locked" ? '<button class="close" aria-label="Stäng luckan">✕</button>' : ""}
-      <button class="door" aria-label="Lucka ${d.n}, ${ADVENT_NAME[d.n]} advent">
+      <button class="door" aria-label="Lucka ${d.n}, ${ADVENT_NAME[d.n]} advent"${d.state !== "locked" ? ` aria-expanded="${d.state === "open"}"` : ""}>
         <div class="face front ${d.style}">
           <span class="stitch"></span>
           ${d.state === "locked" ? '<span class="lock">🔒</span>' : ""}
@@ -437,6 +446,7 @@
       const wasOpen = slot.classList.contains("open");
       if (wasOpen) { closeBtn.click(); return; }
       slot.classList.add("open");
+      door.setAttribute("aria-expanded", "true");
       if (!wasOpen && d.state === "today") {
         slot.classList.remove("today");
         const hint = slot.querySelector(".hint");
@@ -447,6 +457,7 @@
     const closeBtn = slot.querySelector(".close");
     if (closeBtn) closeBtn.addEventListener("click", () => {
       slot.classList.remove("open");
+      door.setAttribute("aria-expanded", "false");
       slot.classList.add("closing");
       setTimeout(() => slot.classList.remove("closing"), 1100);
     });
@@ -469,51 +480,67 @@
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const wait = ms => new Promise(r => setTimeout(r, ms));
 
+  let introDone = false;
+  function finishIntro() {
+    if (introDone) return;
+    introDone = true;
+    cal.getAnimations().forEach(a => a.cancel());
+    wrap.style.clipPath = "";
+    cal.style.opacity = "";
+    cal.classList.add("shown");
+    stocking.remove();
+  }
+
   async function intro() {
-    await wait(1000);                       // strumpan har landat
+    // Vänta på typsnitten (max 1,5 s) så att kalenderns storlek är rätt när den mäts
+    const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
+    await Promise.all([wait(1000), Promise.race([fonts, wait(1500)])]);   // strumpan landar
+    if (introDone) return;
     stocking.classList.add("wiggle");
     await wait(900);
+    if (introDone) return;
     stocking.classList.remove("wiggle");
-    stocking.style.transform = "translate(-50%, -30%)";
     stocking.style.animation = "none";
+    stocking.style.transform = "translate(-50%, -30%)";
 
-    // Mät strumpans öppning och kalenderns slutläge
+    // Mät strumpans öppning (SVG: ellips cx 105, cy 16, rx 57, ry 7) och kalenderns slutläge
     const sr = stocking.getBoundingClientRect();
     const cr = cal.getBoundingClientRect();
     const wr = wrap.getBoundingClientRect();
-    const k = sr.width / 220;               // SVG-skala (viewBox 220 bred)
-    const mouthY = sr.top + 15 * k;          // öppningens linje
-    const mouthX = sr.left + 105 * k;        // öppningens mitt
-    const mouthW = 112 * k;
-    const s0 = mouthW * 0.9 / cr.width;      // kalendern lika bred som öppningen
+    const k = sr.width / 220;
+    const mx = sr.left + 105 * k, my = sr.top + 16 * k;
+    const rx = 57 * k, ry = 7 * k;
+    const s0 = (rx * 2 * 0.82) / cr.width;              // kalendern lite smalare än öppningen
     const cx = cr.left + cr.width / 2, cy = cr.top + cr.height / 2;
-    const tx = mouthX - cx;
-    const tyIn  = (mouthY + 6) - (cy - s0 * cr.height / 2);          // helt nere i strumpan
-    const tyOut = (mouthY - 14 * k) - (cy + s0 * cr.height / 2);     // precis ovanför kanten
+    const tx = mx - cx;
+    const tyIn  = (my + ry + 2) - (cy - s0 * cr.height / 2);   // helt nere i strumpan
+    const tyOut = (my - 6 * k) - (cy + s0 * cr.height / 2);    // precis ovanför kanten
 
-    // Allt under öppningen klipps bort -> ser ut som att den kommer inifrån
-    const clipY = mouthY - wr.top;
-    wrap.style.clipPath = `polygon(-3000px -3000px, 6000px -3000px, 6000px ${clipY}px, -3000px ${clipY}px)`;
+    // Kalendern ligger framför strumpan men klipps längs öppningens främre kant,
+    // så den ser ut att komma upp inifrån strumpan.
+    const pts = [[-3000, -3000], [6000, -3000], [6000, my], [mx + rx, my]];
+    for (let i = 1; i < 24; i++) {
+      const t = Math.PI * i / 24;
+      pts.push([mx + rx * Math.cos(t), my + ry * Math.sin(t)]);
+    }
+    pts.push([mx - rx, my], [-3000, my]);
+    wrap.style.clipPath = "polygon(" + pts.map(([x, y]) =>
+      `${(x - wr.left).toFixed(1)}px ${(y - wr.top).toFixed(1)}px`).join(",") + ")";
+    stocking.classList.add("behind");
     cal.style.opacity = 1;
 
     const T = (ty, sc, rot = 0) => `translate(${tx}px, ${ty}px) scale(${sc}) rotate(${rot}deg)`;
     const up = cal.animate([
       { transform: T(tyIn, s0) },
-      { transform: T(tyIn + (tyOut - tyIn) * .35, s0, -3), offset: .35 },
-      { transform: T(tyIn + (tyOut - tyIn) * .7,  s0,  3), offset: .7 },
+      { transform: T(tyIn + (tyOut - tyIn) * .35, s0, -2.5), offset: .35 },
+      { transform: T(tyIn + (tyOut - tyIn) * .7,  s0,  2.5), offset: .7 },
       { transform: T(tyOut, s0) }
     ], { duration: 1500, easing: "cubic-bezier(.4,0,.3,1)", fill: "forwards" });
-    stocking.animate([
-      { transform: "translate(-50%, -30%) rotate(0)" },
-      { transform: "translate(-50%, -28%) rotate(-2deg)", offset: .3 },
-      { transform: "translate(-50%, -29%) rotate(2deg)",  offset: .65 },
-      { transform: "translate(-50%, -30%) rotate(0)" }
-    ], { duration: 1500, easing: "ease-in-out" });
     await up.finished;
+    if (introDone) return;
 
     // Kalendern är ute: släpp klippningen, låt den växa, strumpan faller bort
     wrap.style.clipPath = "";
-    stocking.classList.add("behind");
     stocking.style.animation = "";
     stocking.classList.add("leave");
     const grow = cal.animate([
@@ -521,15 +548,17 @@
       { transform: "translate(0,0) scale(1) rotate(0)" }
     ], { duration: 1000, easing: "cubic-bezier(.3,1.2,.4,1)", fill: "forwards" });
     await grow.finished;
-    cal.classList.add("shown");
-    up.cancel(); grow.cancel();
-    stocking.remove();
+    finishIntro();
   }
 
   if (reduce) {
-    cal.classList.add("shown");
+    finishIntro();
   } else {
-    intro().catch(() => { cal.classList.add("shown"); cal.style.opacity = 1; stocking.remove(); });
+    // Vrids/ändras skärmen mitt i introt stämmer inte måtten längre -> hoppa till slutet
+    // (bara breddändring — iOS ändrar höjden när adressfältet visas/döljs)
+    const w0 = innerWidth;
+    addEventListener("resize", () => { if (Math.abs(innerWidth - w0) > 2) finishIntro(); });
+    intro().catch(finishIntro);
   }
 
   // ===== Snö =====
