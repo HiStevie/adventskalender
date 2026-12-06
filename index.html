@@ -156,9 +156,19 @@
     overflow: hidden;
   }
   .inside img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
-  .inside .gift-svg { width: 24cqi; height: auto; margin-bottom: 3cqi; }
+  .inside .gift-svg { display: block; width: 24cqi; margin-bottom: 3cqi; }
   .inside.photo { background: #fff; padding: 6cqi 6cqi 7cqi; justify-content: space-between; }
   .inside.photo img { flex: 1 1 auto; min-height: 0; width: 100%; object-fit: contain; border-radius: 0; }
+  .inside.photo .pic {
+    flex: 1 1 auto; min-height: 0; width: 100%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .inside.photo .pic svg { width: 38cqi; height: auto; }
+  .inside.photo .label { margin-bottom: 1cqi; }
+  .inside.photo .small {
+    margin-top: 0; min-height: 2.5em; line-height: 1.25;
+    display: flex; align-items: flex-start; justify-content: center;
+  }
   .inside .label {
     font-size: clamp(.55rem, 6cqi, .8rem); text-transform: uppercase; letter-spacing: 1.5px;
     color: var(--red); font-weight: 700; margin-bottom: 6px;
@@ -394,6 +404,15 @@
   //   efter nästa luckas datum      -> passerad, öppnas automatiskt efter introt
   // En lucka utan innehåll förblir låst. Testa ett annat datum med ?dag=2026-12-13
   // {rubrik} blir "Dagens present" på luckans dag och t.ex. "Andra advent" efteråt.
+  const BOOK_SVG = `
+    <svg viewBox="0 0 64 64" aria-hidden="true" style="display:block;width:100%;height:auto">
+      <rect x="10" y="10" width="40" height="46" rx="3" fill="#c4122f"/>
+      <rect x="14" y="10" width="40" height="46" rx="3" fill="#e14a5f"/>
+      <rect x="18" y="16" width="30" height="4" rx="2" fill="#fbf4ea"/>
+      <rect x="18" y="24" width="22" height="3" rx="1.5" fill="#fbf4ea" opacity=".8"/>
+      <path d="M40 4 L46 4 L46 20 L43 17 L40 20 Z" fill="#e9c46a"/>
+    </svg>`;
+
   const DOORS = [
     {
       n: 1, iso: "2026-11-29", date: "29 nov", style: "felt-red",
@@ -402,21 +421,21 @@
         <img src="bilder/lucka1-orhangen.jpg"
              alt="SOPHIA örhängen med hjärthänge, guldpläterade">
         <div class="label">{rubrik}</div>
-        <div class="small" style="margin-top:0">Guldörhängen ♥</div>`
+        <div class="small">Guldörhängen ♥</div>`
     },
     {
       n: 2, iso: "2026-12-06", date: "6 dec", style: "gift",
       inside: `
-        <svg class="gift-svg" viewBox="0 0 64 64" aria-hidden="true">
-          <rect x="10" y="10" width="40" height="46" rx="3" fill="#c4122f"/>
-          <rect x="14" y="10" width="40" height="46" rx="3" fill="#e14a5f"/>
-          <rect x="18" y="16" width="30" height="4" rx="2" fill="#fbf4ea"/>
-          <rect x="18" y="24" width="22" height="3" rx="1.5" fill="#fbf4ea" opacity=".8"/>
-          <path d="M40 4 L46 4 L46 20 L43 17 L40 20 Z" fill="#e9c46a"/>
-        </svg>
+        <span class="gift-svg">${BOOK_SVG}</span>
         <div class="label">{rubrik}</div>
         <div class="big">En valfri bok från Akademibokhandeln</div>
-        <div class="small">Glad andra advent! 📚</div>`
+        <div class="small">Glad andra advent! 📚</div>`,
+      // Så här ser luckan ut när dagen har passerat (samma upplägg som lucka 1)
+      passedClass: "photo",
+      passedInside: `
+        <div class="pic">${BOOK_SVG}</div>
+        <div class="label">{rubrik}</div>
+        <div class="small">En valfri bok från Akademibokhandeln</div>`
     },
     { n: 3, iso: "2026-12-13", date: "13 dec", style: "felt-cream", inside: "" },
     { n: 4, iso: "2026-12-20", date: "20 dec", style: "felt-red",   inside: "" },
@@ -442,6 +461,10 @@
     else if (TODAY < d.iso) d.state = "locked";
     else if (TODAY < next) d.state = "today";
     else d.state = "passed";
+    if (d.state === "passed" && d.passedInside) {
+      d.inside = d.passedInside;
+      d.insideClass = d.passedClass;
+    }
     const name = ADVENT_NAME[d.n];
     d.inside = d.inside.replace(/\{rubrik\}/g,
       d.state === "today" ? "Dagens present" : name[0].toUpperCase() + name.slice(1) + " advent");
