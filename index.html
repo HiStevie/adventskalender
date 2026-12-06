@@ -393,6 +393,7 @@
   //   från luckans datum till nästa -> "dagens lucka", stängd tills man öppnar den
   //   efter nästa luckas datum      -> passerad, öppnas automatiskt efter introt
   // En lucka utan innehåll förblir låst. Testa ett annat datum med ?dag=2026-12-13
+  // {rubrik} blir "Dagens present" på luckans dag och t.ex. "Andra advent" efteråt.
   const DOORS = [
     {
       n: 1, iso: "2026-11-29", date: "29 nov", style: "felt-red",
@@ -400,7 +401,7 @@
       inside: `
         <img src="bilder/lucka1-orhangen.jpg"
              alt="SOPHIA örhängen med hjärthänge, guldpläterade">
-        <div class="label">Första advent</div>
+        <div class="label">{rubrik}</div>
         <div class="small" style="margin-top:0">Guldörhängen ♥</div>`
     },
     {
@@ -413,7 +414,7 @@
           <rect x="18" y="24" width="22" height="3" rx="1.5" fill="#fbf4ea" opacity=".8"/>
           <path d="M40 4 L46 4 L46 20 L43 17 L40 20 Z" fill="#e9c46a"/>
         </svg>
-        <div class="label">Dagens present</div>
+        <div class="label">{rubrik}</div>
         <div class="big">En valfri bok från Akademibokhandeln</div>
         <div class="small">Glad andra advent! 📚</div>`
     },
@@ -441,6 +442,9 @@
     else if (TODAY < d.iso) d.state = "locked";
     else if (TODAY < next) d.state = "today";
     else d.state = "passed";
+    const name = ADVENT_NAME[d.n];
+    d.inside = d.inside.replace(/\{rubrik\}/g,
+      d.state === "today" ? "Dagens present" : name[0].toUpperCase() + name.slice(1) + " advent");
   });
 
   const grid = document.getElementById("grid");
