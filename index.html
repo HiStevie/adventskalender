@@ -192,7 +192,19 @@
     font: inherit; color: inherit;
   }
   .door:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 12px; }
-  .slot.open .door { transform: rotateY(-108deg); }
+  .slot.open .door { transform: rotateY(-98deg); }
+  /* En öppen lucka ska ligga ovanpå grannluckorna */
+  .slot.open, .slot.closing { z-index: 5; }
+  .close {
+    position: absolute; top: 6px; right: 6px; z-index: 1;
+    width: 30px; height: 30px; border-radius: 50%;
+    border: 0; cursor: pointer;
+    background: rgba(196,18,47,.9); color: #fff;
+    font-size: 16px; line-height: 30px; font-weight: 700;
+    box-shadow: 0 2px 6px rgba(0,0,0,.25);
+    opacity: 0; pointer-events: none; transition: opacity .3s .5s;
+  }
+  .slot.open .close { opacity: 1; pointer-events: auto; }
   .face {
     position: absolute; inset: 0;
     border-radius: 12px;
@@ -391,6 +403,7 @@
     slot.className = "slot" + (d.state === "open" ? " open" : "") + (d.state === "today" ? " today" : "");
     slot.innerHTML = `
       <div class="inside ${d.insideClass || ""}">${d.inside}</div>
+      ${d.state !== "locked" ? '<button class="close" aria-label="Stäng luckan">✕</button>' : ""}
       <button class="door" aria-label="Lucka ${d.n}, ${ADVENT_NAME[d.n]} advent">
         <div class="face front ${d.style}">
           <span class="stitch"></span>
@@ -409,11 +422,18 @@
         return;
       }
       const wasOpen = slot.classList.contains("open");
-      slot.classList.toggle("open");
+      if (wasOpen) { closeBtn.click(); return; }
+      slot.classList.add("open");
       if (!wasOpen && d.state === "today") {
         slot.classList.remove("today");
         setTimeout(() => confetti(slot), 450);
       }
+    });
+    const closeBtn = slot.querySelector(".close");
+    if (closeBtn) closeBtn.addEventListener("click", () => {
+      slot.classList.remove("open");
+      slot.classList.add("closing");
+      setTimeout(() => slot.classList.remove("closing"), 1100);
     });
     grid.appendChild(slot);
   });
