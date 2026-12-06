@@ -158,6 +158,9 @@
     padding: 2.8vw; padding: 7cqi;
     overflow: hidden;
   }
+  /* Innehållet i en lucka krymps vid behov så att allt får plats (t.ex. mobil på bredden) */
+  .inside .fit { display: flex; flex-direction: column; align-items: center; flex: none;
+                 max-width: 100%; transform-origin: 50% 50%; }
   .inside img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
   .inside .gift-svg { display: block; width: 9.6vw; width: 24cqi; margin-bottom: 1.2vw; margin-bottom: 3cqi; }
   .inside .gift-svg svg { display: block; width: 100%; height: auto; }
@@ -544,7 +547,8 @@
     const surprise = d.state === "today" || d.state === "missed";
     slot.className = "slot" + (surprise ? " today" : "");
     slot.innerHTML = `
-      <div class="inside ${d.insideClass || ""}">${d.inside}</div>
+      <div class="inside ${d.insideClass || ""}">${
+        d.inside && d.insideClass !== "photo" ? `<div class="fit">${d.inside}</div>` : d.inside}</div>
       ${!closedForGood ? '<button class="close" aria-label="Stäng luckan">✕</button>' : ""}
       <button class="door" aria-label="Lucka ${d.n}, ${ADVENT_NAME[d.n]} advent"${!closedForGood ? ' aria-expanded="false"' : ""}>
         <div class="face front ${d.style}">
@@ -595,6 +599,23 @@
       if (!slot.classList.contains("open")) door.click();
     }
   }
+
+  // Krymp luckinnehåll som inte får plats (bilder i "photo"-luckor anpassar sig själva)
+  function fitInsides() {
+    document.querySelectorAll(".inside .fit").forEach(f => {
+      const box = f.parentElement, cs = getComputedStyle(box);
+      f.style.transform = "";
+      const availH = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      const availW = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const s = Math.min(1, availH / f.offsetHeight, availW / f.offsetWidth);
+      if (s < .99) f.style.transform = `scale(${Math.max(s, .4).toFixed(3)})`;
+    });
+  }
+  fitInsides();
+  if (document.fonts) document.fonts.ready.then(fitInsides);
+  addEventListener("load", fitInsides);
+  let fitTimer;
+  addEventListener("resize", () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitInsides, 200); });
 
   // ===== Korsstygn på strumpan =====
   const st = document.getElementById("stitches");
@@ -704,6 +725,7 @@
       cal.style.display = "none";
       void cal.offsetHeight;
       cal.style.display = "";
+      fitInsides();
     }, 150);
   }
   addEventListener("orientationchange", relayout);
