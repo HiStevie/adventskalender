@@ -58,7 +58,7 @@
   }
   .stocking svg { display: block; width: 100%; height: auto; }
   .stocking.wiggle { animation: wiggle .9s ease-in-out both; }
-  .stocking.leave { animation: leave 1s ease-in forwards; }
+  .stocking.leave { animation: leave .7s ease-in forwards; }
 
   @keyframes drop-in {
     from { transform: translate(-50%, -160%) rotate(-8deg); opacity: 0; }
@@ -73,13 +73,13 @@
   }
   @keyframes leave {
     0%   { transform: translate(-50%, -30%); opacity: 1; }
-    100% { transform: translate(-50%, 90%) rotate(6deg); opacity: 0; }
+    100% { transform: translate(-50%, 140%) rotate(6deg); opacity: 0; }
   }
 
   /* ---------- Kalendern ---------- */
   .calendar {
     position: relative; z-index: 2;
-    width: min(94vw, 560px);
+    width: max(300px, min(94vw, 560px, calc((100vh - 110px) * 0.8)));
     background: var(--cream);
     border-radius: 20px;
     padding: 22px 18px 20px;
@@ -404,7 +404,7 @@
   } else {
     setTimeout(() => stocking.classList.add("wiggle"), 1100);
     setTimeout(() => cal.classList.add("emerge"), 1900);
-    setTimeout(() => { stocking.classList.remove("wiggle"); stocking.classList.add("leave"); }, 2600);
+    setTimeout(() => { stocking.classList.remove("wiggle"); stocking.classList.add("leave"); }, 2750);
     setTimeout(() => { cal.classList.remove("emerge"); cal.classList.add("shown"); stocking.remove(); }, 3900);
   }
 
