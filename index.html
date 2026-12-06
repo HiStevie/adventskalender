@@ -230,6 +230,7 @@
     position: absolute; bottom: 10px; left: 0; right: 0; text-align: center;
     font-size: .78rem; font-weight: 700;
   }
+  .slot.today .hint span { background: var(--cream); color: var(--red); padding: 3px 10px; border-radius: 99px; }
   .slot.open .hint { display: none; }
 
   .slot.shake { animation: shake .45s; }
@@ -365,7 +366,7 @@
           ${d.state === "locked" ? '<span class="lock">🔒</span>' : ""}
           <div class="num">${d.n}</div>
           <div class="date">${d.date}</div>
-          ${d.state === "today" ? '<div class="hint">Öppna mig!</div>' : ""}
+          ${d.state === "today" ? '<div class="hint"><span>Öppna mig!</span></div>' : ""}
         </div>
         <div class="face back"></div>
       </button>`;
