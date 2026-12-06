@@ -401,8 +401,8 @@
   // ===== Luckorna — ändra innehållet här =====
   // Läget styrs av datumet:
   //   före luckans datum            -> låst
-  //   från luckans datum till nästa -> "dagens lucka", stängd tills man öppnar den
-  //   efter nästa luckas datum      -> passerad, öppnas automatiskt efter introt
+  //   på luckans datum              -> "dagens lucka", stängd tills man öppnar den
+  //   dagen efter och framåt        -> passerad, öppnas automatiskt efter introt
   // En lucka utan innehåll förblir låst. Testa ett annat datum med ?dag=2026-12-13
   // {rubrik} blir "Dagens present" på luckans dag och t.ex. "Andra advent" efteråt.
   const BOOK_SVG = `
@@ -447,7 +447,6 @@
 
   const ADVENT_NAME = { 1: "första", 2: "andra", 3: "tredje", 4: "fjärde" };
 
-  const END = "2026-12-25";   // sista luckan är "dagens" fram till juldagen
 
   // Dagens datum (lokal tid) som "ÅÅÅÅ-MM-DD", eller ?dag=... för att testa
   const pad = n => String(n).padStart(2, "0");
@@ -456,11 +455,10 @@
   const testDay = new URLSearchParams(location.search).get("dag");
   if (testDay && /^\d{4}-\d{2}-\d{2}$/.test(testDay)) TODAY = testDay;
 
-  DOORS.forEach((d, i) => {
-    const next = DOORS[i + 1] ? DOORS[i + 1].iso : END;
+  DOORS.forEach(d => {
     if (!d.inside.trim()) d.state = TODAY >= d.iso ? "soon" : "locked";
     else if (TODAY < d.iso) d.state = "locked";
-    else if (TODAY < next) d.state = "today";
+    else if (TODAY === d.iso) d.state = "today";
     else d.state = "passed";
     if (d.state === "passed" && d.passedInside) {
       d.inside = d.passedInside;
