@@ -388,10 +388,14 @@
 
 <script>
   // ===== Luckorna — ändra innehållet här =====
-  // state: "open" = redan öppen, "today" = kan öppnas, "locked" = låst
+  // Läget styrs av datumet:
+  //   före luckans datum            -> låst
+  //   från luckans datum till nästa -> "dagens lucka", stängd tills man öppnar den
+  //   efter nästa luckas datum      -> passerad, öppnas automatiskt efter introt
+  // En lucka utan innehåll förblir låst. Testa ett annat datum med ?dag=2026-12-13
   const DOORS = [
     {
-      n: 1, date: "29 nov", style: "felt-red", state: "open",
+      n: 1, iso: "2026-11-29", date: "29 nov", style: "felt-red",
       insideClass: "photo",
       inside: `
         <img src="https://www.pilgrim.net/cdn/shop/files/601712073_638276715500000000.jpg?v=1768446822&width=600"
@@ -400,7 +404,7 @@
         <div class="small" style="margin-top:0">Guldörhängen ♥</div>`
     },
     {
-      n: 2, date: "6 dec", style: "gift", state: "today",
+      n: 2, iso: "2026-12-06", date: "6 dec", style: "gift",
       inside: `
         <svg class="gift-svg" viewBox="0 0 64 64" aria-hidden="true">
           <rect x="10" y="10" width="40" height="46" rx="3" fill="#c4122f"/>
@@ -413,23 +417,45 @@
         <div class="big">En valfri bok från Akademibokhandeln</div>
         <div class="small">Glad andra advent! 📚</div>`
     },
-    { n: 3, date: "13 dec", style: "felt-cream", state: "locked", inside: "" },
-    { n: 4, date: "20 dec", style: "felt-red",   state: "locked", inside: "" },
+    { n: 3, iso: "2026-12-13", date: "13 dec", style: "felt-cream", inside: "" },
+    { n: 4, iso: "2026-12-20", date: "20 dec", style: "felt-red",   inside: "" },
   ];
+
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
 
   const ADVENT_NAME = { 1: "första", 2: "andra", 3: "tredje", 4: "fjärde" };
 
+  const END = "2026-12-25";   // sista luckan är "dagens" fram till juldagen
+
+  // Dagens datum (lokal tid) som "ÅÅÅÅ-MM-DD", eller ?dag=... för att testa
+  const pad = n => String(n).padStart(2, "0");
+  const now = new Date();
+  let TODAY = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  const testDay = new URLSearchParams(location.search).get("dag");
+  if (testDay && /^\d{4}-\d{2}-\d{2}$/.test(testDay)) TODAY = testDay;
+
+  DOORS.forEach((d, i) => {
+    const next = DOORS[i + 1] ? DOORS[i + 1].iso : END;
+    if (!d.inside.trim()) d.state = TODAY >= d.iso ? "soon" : "locked";
+    else if (TODAY < d.iso) d.state = "locked";
+    else if (TODAY < next) d.state = "today";
+    else d.state = "passed";
+  });
+
   const grid = document.getElementById("grid");
+  const passedSlots = [];   // öppnas en och en efter introt
   DOORS.forEach(d => {
+    const closedForGood = d.state === "locked" || d.state === "soon";
     const slot = document.createElement("div");
-    slot.className = "slot" + (d.state === "open" ? " open" : "") + (d.state === "today" ? " today" : "");
+    slot.className = "slot" + (d.state === "today" ? " today" : "");
     slot.innerHTML = `
       <div class="inside ${d.insideClass || ""}">${d.inside}</div>
-      ${d.state !== "locked" ? '<button class="close" aria-label="Stäng luckan">✕</button>' : ""}
-      <button class="door" aria-label="Lucka ${d.n}, ${ADVENT_NAME[d.n]} advent"${d.state !== "locked" ? ` aria-expanded="${d.state === "open"}"` : ""}>
+      ${!closedForGood ? '<button class="close" aria-label="Stäng luckan">✕</button>' : ""}
+      <button class="door" aria-label="Lucka ${d.n}, ${ADVENT_NAME[d.n]} advent"${!closedForGood ? ' aria-expanded="false"' : ""}>
         <div class="face front ${d.style}">
           <span class="stitch"></span>
-          ${d.state === "locked" ? '<span class="lock">🔒</span>' : ""}
+          ${closedForGood ? '<span class="lock">🔒</span>' : ""}
           <div class="num">${d.n}</div>
           <div class="date">${d.date}</div>
           ${d.state === "today" ? '<div class="hint"><span>Öppna mig!</span></div>' : ""}
@@ -438,16 +464,18 @@
       </button>`;
     const door = slot.querySelector(".door");
     door.addEventListener("click", () => {
-      if (d.state === "locked") {
+      if (closedForGood) {
         slot.classList.remove("shake"); void slot.offsetWidth; slot.classList.add("shake");
-        toast(`Inte än! Lucka ${d.n} öppnas ${ADVENT_NAME[d.n]} advent (${d.date}) 🎄`);
+        toast(d.state === "soon"
+          ? `Lucka ${d.n} kommer snart! 🎁`
+          : `Inte än! Lucka ${d.n} öppnas ${ADVENT_NAME[d.n]} advent (${d.date}) 🎄`);
         return;
       }
       const wasOpen = slot.classList.contains("open");
       if (wasOpen) { closeBtn.click(); return; }
       slot.classList.add("open");
       door.setAttribute("aria-expanded", "true");
-      if (!wasOpen && d.state === "today") {
+      if (d.state === "today" && slot.classList.contains("today")) {
         slot.classList.remove("today");
         const hint = slot.querySelector(".hint");
         if (hint) setTimeout(() => hint.remove(), 400);
@@ -462,7 +490,16 @@
       setTimeout(() => slot.classList.remove("closing"), 1100);
     });
     grid.appendChild(slot);
+    if (d.state === "passed") passedSlots.push({ slot, door });
   });
+
+  // Passerade luckor öppnas en och en när kalendern har kommit fram
+  async function openPassedDoors() {
+    for (const { slot, door } of passedSlots) {
+      await wait(reduce ? 0 : 650);
+      if (!slot.classList.contains("open")) door.click();
+    }
+  }
 
   // ===== Korsstygn på strumpan =====
   const st = document.getElementById("stitches");
@@ -477,8 +514,6 @@
   const stocking = document.getElementById("stocking");
   const cal = document.getElementById("calendar");
   const wrap = document.getElementById("calWrap");
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const wait = ms => new Promise(r => setTimeout(r, ms));
 
   let introDone = false;
   function finishIntro() {
@@ -489,6 +524,7 @@
     cal.style.opacity = "";
     cal.classList.add("shown");
     stocking.remove();
+    openPassedDoors();
   }
 
   async function intro() {
