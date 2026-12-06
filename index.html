@@ -185,6 +185,8 @@
   }
   .door:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 12px; }
   .slot.open .door { transform: rotateY(-98deg); }
+  .face.front { transition: opacity .08s linear; }
+  .slot.open .face.front { opacity: 0; transition: opacity .08s linear .22s; }
   /* En öppen lucka ska ligga ovanpå grannluckorna */
   .slot.open, .slot.closing { z-index: 5; }
   .close {
@@ -400,7 +402,7 @@
         </svg>
         <div class="label">Dagens present</div>
         <div class="big">En valfri bok från Akademibokhandeln</div>
-        <div class="small">God andra advent! 📚</div>`
+        <div class="small">Glad andra advent! 📚</div>`
     },
     { n: 3, date: "13 dec", style: "felt-cream", state: "locked", inside: "" },
     { n: 4, date: "20 dec", style: "felt-red",   state: "locked", inside: "" },
@@ -437,6 +439,8 @@
       slot.classList.add("open");
       if (!wasOpen && d.state === "today") {
         slot.classList.remove("today");
+        const hint = slot.querySelector(".hint");
+        if (hint) setTimeout(() => hint.remove(), 400);
         setTimeout(() => confetti(slot), 450);
       }
     });
