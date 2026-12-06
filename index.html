@@ -155,13 +155,13 @@
     box-shadow: inset 0 3px 10px rgba(0,0,0,.25);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     text-align: center;
-    padding: 7cqi;
+    padding: 2.8vw; padding: 7cqi;
     overflow: hidden;
   }
   .inside img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
-  .inside .gift-svg { display: block; width: 24cqi; margin-bottom: 3cqi; }
+  .inside .gift-svg { display: block; width: 9.6vw; width: 24cqi; margin-bottom: 1.2vw; margin-bottom: 3cqi; }
   .inside .gift-svg svg { display: block; width: 100%; height: auto; }
-  .inside.photo { background: #fff; padding: 6cqi 6cqi 7cqi; justify-content: space-between; }
+  .inside.photo { background: #fff; padding: 2.4vw 2.4vw 2.8vw; padding: 6cqi 6cqi 7cqi; justify-content: space-between; }
   .inside.photo img { flex: 1 1 auto; min-height: 0; width: 100%; object-fit: contain; border-radius: 0; }
   .inside.photo .pic {
     flex: 1 1 auto; min-height: 0; width: 100%;
@@ -171,21 +171,21 @@
   /* Boken ska bli ungefär lika stor som örhängena på bilden i lucka 1 */
   .inside.photo .pic svg { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
                            display: block; height: 50%; width: auto; max-width: 60%; }
-  .inside.photo .label { margin-bottom: 1cqi; }
+  .inside.photo .label { margin-bottom: 0.4vw; margin-bottom: 1cqi; }
   .inside.photo .small {
     margin-top: 0; min-height: 2.5em; line-height: 1.25;
     display: flex; align-items: flex-start; justify-content: center;
   }
   .inside .label {
-    font-size: clamp(.55rem, 6cqi, .8rem); text-transform: uppercase; letter-spacing: 1.5px;
+    font-size: clamp(.55rem, 2.4vw, .8rem); font-size: clamp(.55rem, 6cqi, .8rem); text-transform: uppercase; letter-spacing: 1.5px;
     color: var(--red); font-weight: 700; margin-bottom: 6px;
   }
   .inside .big {
     font-family: "Fraunces", Georgia, serif;
-    font-size: clamp(.7rem, 8.2cqi, 1.5rem);
+    font-size: clamp(.7rem, 3.28vw, 1.5rem); font-size: clamp(.7rem, 8.2cqi, 1.5rem);
     line-height: 1.2; font-weight: 700; color: #2b1d14;
   }
-  .inside .small { font-size: clamp(.6rem, 7cqi, .9rem); color: #6b5644; margin-top: 6px; }
+  .inside .small { font-size: clamp(.6rem, 2.8vw, .9rem); font-size: clamp(.6rem, 7cqi, .9rem); color: #6b5644; margin-top: 6px; }
   .placeholder {
     width: 100%; height: 100%;
     border: 2px dashed var(--cream-dark); border-radius: 8px;
@@ -249,8 +249,8 @@
     background: repeating-linear-gradient(135deg, #c9253f 0 6px, #fbf4ea 6px 11px);
     box-shadow: 0 0 0 2px var(--red);
   }
-  .face.gift::before { top: 0; bottom: 0; left: 50%; width: 22cqi; transform: translateX(-50%); }
-  .face.gift::after  { left: 0; right: 0; top: 38%; height: 18cqi; transform: translateY(-50%); }
+  .face.gift::before { top: 0; bottom: 0; left: 50%; width: 8.8vw; width: 22cqi; transform: translateX(-50%); }
+  .face.gift::after  { left: 0; right: 0; top: 38%; height: 7.2vw; height: 18cqi; transform: translateY(-50%); }
   .face.gift > * { position: relative; z-index: 1; }
   .face.gift .stitch { position: absolute; }
   .face.felt-cream {
@@ -262,7 +262,7 @@
   .num {
     font-family: "Fraunces", Georgia, serif;
     font-weight: 700;
-    font-size: clamp(1.6rem, 24cqi, 4.2rem);
+    font-size: clamp(1.6rem, 9.6vw, 4.2rem); font-size: clamp(1.6rem, 24cqi, 4.2rem);
     line-height: 1;
     width: 1.6em; height: 1.6em;
     display: flex; align-items: center; justify-content: center;
@@ -272,7 +272,7 @@
   .felt-red .num { background: rgba(0,0,0,.12); box-shadow: 0 0 0 3px rgba(255,255,255,.7); }
   .date {
     margin-top: 10px;
-    font-weight: 700; font-size: clamp(.6rem, 7cqi, .9rem);
+    font-weight: 700; font-size: clamp(.6rem, 2.8vw, .9rem); font-size: clamp(.6rem, 7cqi, .9rem);
     padding: 3px 10px; border-radius: 99px;
   }
   .gift .date { background: #fff; box-shadow: 0 0 0 2px var(--red); }
@@ -291,8 +291,8 @@
     50% { box-shadow: 0 4px 10px rgba(0,0,0,.25), 0 0 0 6px rgba(233,196,106,.75); }
   }
   .slot.today .hint {
-    position: absolute !important; bottom: 9cqi; left: 0; right: 0; text-align: center;
-    font-size: clamp(.6rem, 7cqi, .85rem); font-weight: 700;
+    position: absolute !important; bottom: 3.6vw; bottom: 9cqi; left: 0; right: 0; text-align: center;
+    font-size: clamp(.6rem, 2.8vw, .85rem); font-size: clamp(.6rem, 7cqi, .85rem); font-weight: 700;
   }
   .slot.today .hint span {
     background: var(--red); color: #fff;
@@ -411,6 +411,7 @@
   //   dagen efter och framåt        -> passerad, öppnas automatiskt efter introt
   // En lucka utan innehåll förblir låst. Testa ett annat datum med ?dag=2026-12-13
   // {rubrik} blir "Dagens present" på luckans dag och t.ex. "Andra advent" efteråt.
+  // {halsning} blir "Glad första/andra/tredje/fjärde advent!" efter luckans nummer.
   const BOOK_SVG = `
     <svg viewBox="0 0 64 84" aria-hidden="true">
       <defs>
@@ -474,7 +475,7 @@
         <span class="gift-svg">${BOOK_SVG}</span>
         <div class="label">{rubrik}</div>
         <div class="big">En valfri bok från en bokhandel</div>
-        <div class="small">Glad andra advent! 📚</div>`,
+        <div class="small">{halsning} 📚</div>`,
       // Så här ser luckan ut när dagen har passerat (samma upplägg som lucka 1)
       passedClass: "photo",
       passedInside: `
@@ -522,13 +523,17 @@
     else if (TODAY === d.iso) d.state = "today";
     else if (d.alreadyOpened || seen.has(d.n)) d.state = "passed";
     else d.state = "missed";   // dagen har passerat men luckan har inte öppnats
+    // Låsta luckor får inget innehåll i sidan alls, så att ingen kan tjuvkika
+    if (d.state === "locked" || d.state === "soon") d.inside = "";
     if (d.state === "passed" && d.passedInside) {
       d.inside = d.passedInside;
       d.insideClass = d.passedClass;
     }
     const name = ADVENT_NAME[d.n];
-    d.inside = d.inside.replace(/\{rubrik\}/g,
-      d.state === "today" ? "Dagens present" : name[0].toUpperCase() + name.slice(1) + " advent");
+    d.inside = d.inside
+      .replace(/\{rubrik\}/g,
+        d.state === "today" ? "Dagens present" : name[0].toUpperCase() + name.slice(1) + " advent")
+      .replace(/\{halsning\}/g, `Glad ${name} advent!`);
   });
 
   const grid = document.getElementById("grid");
@@ -689,8 +694,11 @@
 
   // ===== Vridning av skärmen =====
   // Extra säkerhet för Safari: tvinga om layouten när skärmen vrids/ändrar storlek
-  let relayoutTimer;
-  function relayout() {
+  let relayoutTimer, lastW = innerWidth;
+  function relayout(e) {
+    // Bara när bredden ändras eller skärmen vrids: iOS ändrar höjden när adressfältet glider
+    if (e && e.type === "resize" && Math.abs(innerWidth - lastW) < 2) return;
+    lastW = innerWidth;
     clearTimeout(relayoutTimer);
     relayoutTimer = setTimeout(() => {
       cal.style.display = "none";
