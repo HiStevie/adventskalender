@@ -78,7 +78,8 @@
     text-shadow: 0 2px 8px rgba(0,0,0,.45);
     opacity: 0; transition: opacity .6s ease;
   }
-  .stocking.waiting .tap-hint { opacity: 1; animation: hint-pulse 1.6s ease-in-out .6s infinite; }
+  /* Uppmaningen syns först om ingen har tryckt på 3,5 s */
+  .stocking.waiting .tap-hint { opacity: 1; transition: opacity .8s ease 3.5s; animation: hint-pulse 1.6s ease-in-out 4.3s infinite; }
   @keyframes sway {
     0%,100% { transform: translate(-50%, -30%) rotate(0); }
     25% { transform: translate(-50%, -30%) rotate(-2.5deg); }
@@ -676,6 +677,7 @@
     hint.className = "tap-hint";
     hint.textContent = "Tryck på strumpan ✨";
     stocking.appendChild(hint);
+    void hint.offsetWidth;   // låt webbläsaren se den osynlig först, annars hoppar den över fördröjningen
     stocking.tabIndex = 0;
     stocking.classList.add("waiting");
     await new Promise(resolve => {
