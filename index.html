@@ -349,6 +349,54 @@
   }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+  /* ---------- "Nä nä nä!" – retroskärm för låsta luckor ---------- */
+  .nope {
+    position: fixed; inset: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(0,0,0,.6);
+    opacity: 0; pointer-events: none; transition: opacity .25s ease;
+  }
+  .nope.show { opacity: 1; pointer-events: auto; }
+  .nope .term {
+    width: min(92vw, 440px);
+    background: #0a0f0a; border: 3px solid #8c948c; border-radius: 10px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.6), inset 0 0 40px rgba(57,255,106,.08);
+    overflow: hidden; color: #39ff6a;
+    font-family: "Courier New", ui-monospace, Menlo, monospace;
+    transform: scale(.92); transition: transform .25s ease;
+  }
+  .nope.show .term { transform: scale(1); }
+  .nope .bar {
+    background: #c9cdc9; color: #222; font-weight: 700; font-size: .8rem;
+    padding: 4px 10px; display: flex; justify-content: space-between; letter-spacing: 1px;
+  }
+  .nope .screen {
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    padding: 14px 16px 16px;
+    background-image: repeating-linear-gradient(0deg, rgba(0,0,0,.25) 0 1px, transparent 1px 3px);
+  }
+  .nope .elf { width: min(34vw, 130px); flex: none; }
+  .nope .elf svg { display: block; width: 100%; height: auto; }
+  .nope .wag { transform-origin: 86px 92px; animation: wag .45s ease-in-out infinite alternate; }
+  @keyframes wag { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
+  .nope .text { width: 100%; min-width: 0; }
+  .nope .when { margin: 0 0 8px; font-size: .9rem; color: #b6ffc6; text-align: center; }
+  .nope .log {
+    height: 7.2em; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end;
+    font-size: clamp(.85rem, 3.6vw, 1rem); font-weight: 700; line-height: 1.2;
+    text-shadow: 0 0 6px rgba(57,255,106,.7);
+  }
+  .nope .log div { white-space: nowrap; }
+  .nope .log div:last-child::after { content: "█"; animation: blink 1s steps(1) infinite; margin-left: 2px; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .nope .tapclose { margin-top: 8px; font-size: .75rem; color: #6fae7d; text-align: center; }
+  /* Liggande telefon: tomten bredvid texten */
+  @media (orientation: landscape) and (max-height: 500px) {
+    .nope .screen { flex-direction: row; align-items: center; }
+    .nope .term { width: min(92vw, 520px); }
+    .nope .elf { width: min(24vh, 110px); }
+  }
+
   .confetti {
     position: fixed; z-index: 9; pointer-events: none;
     width: 8px; height: 12px; border-radius: 2px;
@@ -428,6 +476,53 @@
 </main>
 
 <div class="toast" id="toast" role="status"></div>
+
+<!-- "Nä nä nä!" när man trycker på en låst lucka -->
+<div class="nope" id="nope" role="alertdialog" aria-modal="true" aria-labelledby="nopeWhen">
+  <div class="term">
+    <div class="bar"><span>TOMTE-SYSTEM v1.0</span><span>■ □</span></div>
+    <div class="screen">
+      <div class="elf" aria-hidden="true">
+        <svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
+          <!-- kropp -->
+          <path d="M28 140 Q30 100 60 98 Q90 100 92 140 Z" fill="#c4122f"/>
+          <rect x="28" y="122" width="64" height="7" fill="#2b1d14"/>
+          <rect x="55" y="121" width="10" height="9" rx="1" fill="#e9c46a"/>
+          <!-- vänster arm (vilar) -->
+          <path d="M34 108 Q22 118 26 132" stroke="#c4122f" stroke-width="10" fill="none" stroke-linecap="round"/>
+          <circle cx="26" cy="133" r="6" fill="#f2c6a0"/>
+          <!-- huvud -->
+          <circle cx="60" cy="66" r="26" fill="#f2c6a0"/>
+          <circle cx="49" cy="72" r="5" fill="#f08a8a" opacity=".6"/>
+          <circle cx="71" cy="72" r="5" fill="#f08a8a" opacity=".6"/>
+          <!-- ögon: lite stränga -->
+          <circle cx="51" cy="63" r="3" fill="#2b1d14"/>
+          <circle cx="69" cy="63" r="3" fill="#2b1d14"/>
+          <path d="M45 56 L56 59 M75 56 L64 59" stroke="#2b1d14" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- skägg och mun -->
+          <path d="M36 70 Q38 104 60 106 Q82 104 84 70 Q76 82 60 82 Q44 82 36 70 Z" fill="#fbf4ea"/>
+          <path d="M53 84 Q60 80 67 84" stroke="#2b1d14" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <ellipse cx="60" cy="74" rx="4.5" ry="3.5" fill="#e39c7c"/>
+          <!-- mössa -->
+          <path d="M33 54 Q40 18 70 10 Q96 6 104 30 Q88 20 80 34 L87 54 Z" fill="#c4122f"/>
+          <circle cx="104" cy="31" r="7" fill="#fbf4ea"/>
+          <rect x="30" y="48" width="60" height="11" rx="5.5" fill="#fbf4ea"/>
+          <!-- höger arm med viftande pekfinger -->
+          <g class="wag">
+            <path d="M86 108 Q100 100 98 80" stroke="#c4122f" stroke-width="10" fill="none" stroke-linecap="round"/>
+            <circle cx="98" cy="76" r="6.5" fill="#f2c6a0"/>
+            <rect x="95.5" y="56" width="5" height="18" rx="2.5" fill="#f2c6a0"/>
+          </g>
+        </svg>
+      </div>
+      <div class="text">
+        <p class="when" id="nopeWhen"></p>
+        <div class="log" id="nopeLog" aria-hidden="true"></div>
+        <div class="tapclose">tryck för att stänga</div>
+      </div>
+    </div>
+  </div>
+</div>
 
 <script>
   // ===== Luckorna — ändra innehållet här =====
@@ -587,9 +682,8 @@
     door.addEventListener("click", () => {
       if (closedForGood) {
         slot.classList.remove("shake"); void slot.offsetWidth; slot.classList.add("shake");
-        toast(d.state === "soon"
-          ? `Lucka ${d.n} kommer snart! 🎁`
-          : `Inte än! Lucka ${d.n} öppnas ${ADVENT_NAME[d.n]} advent (${d.date}) 🎄`);
+        if (d.state === "soon") toast(`Lucka ${d.n} kommer snart! 🎁`);
+        else nope(`Lucka ${d.n} öppnas ${ADVENT_NAME[d.n]} advent (${d.date})`);
         return;
       }
       const wasOpen = slot.classList.contains("open");
@@ -803,6 +897,36 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
   }
+  // "Nä nä nä! Inte öppna än!" – raden skrivs om och om igen på en gammal datorskärm
+  const nopeEl = document.getElementById("nope");
+  const nopeLog = document.getElementById("nopeLog");
+  let nopeTimer, nopeAuto, nopeOpener;
+  function nope(when) {
+    clearInterval(nopeTimer); clearTimeout(nopeAuto);
+    nopeOpener = document.activeElement;
+    document.getElementById("nopeWhen").textContent = when;
+    nopeLog.textContent = "";
+    const line = () => {
+      const div = document.createElement("div");
+      div.textContent = "Nä nä nä! Inte öppna än!";
+      nopeLog.appendChild(div);
+      while (nopeLog.children.length > 7) nopeLog.firstChild.remove();
+    };
+    line();
+    nopeTimer = setInterval(line, 420);
+    nopeEl.classList.add("show");
+    nopeEl.tabIndex = -1; nopeEl.focus({ preventScroll: true });
+    nopeAuto = setTimeout(closeNope, 6000);
+  }
+  function closeNope() {
+    if (!nopeEl.classList.contains("show")) return;
+    clearInterval(nopeTimer); clearTimeout(nopeAuto);
+    nopeEl.classList.remove("show");
+    if (nopeOpener && nopeOpener.focus) nopeOpener.focus({ preventScroll: true });
+  }
+  nopeEl.addEventListener("click", closeNope);
+  addEventListener("keydown", e => { if (e.key === "Escape") closeNope(); });
+
   function confetti(el) {
     const r = el.getBoundingClientRect();
     const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
