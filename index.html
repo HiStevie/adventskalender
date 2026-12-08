@@ -66,6 +66,28 @@
   .stocking svg { display: block; width: 100%; height: auto; }
   .stocking.wiggle { animation: wiggle .9s ease-in-out both; }
   .stocking.leave { animation: leave .7s ease-in forwards; }
+  /* Väntar på ett tryck: gungar lätt och visar en uppmaning */
+  .stocking.waiting { cursor: pointer; animation: sway 2.6s ease-in-out infinite; -webkit-tap-highlight-color: transparent; }
+  .stocking:focus { outline: none; }
+  .stocking:focus-visible svg { outline: 3px solid var(--cream); outline-offset: 6px; border-radius: 12px; }
+  .tap-hint {
+    position: absolute; left: 48%; bottom: 100%; margin-bottom: 16px;
+    transform: translateX(-50%); white-space: nowrap; pointer-events: none;
+    font-family: "Fraunces", Georgia, serif; font-weight: 700;
+    font-size: clamp(1.05rem, 4.6vw, 1.35rem); color: var(--cream);
+    text-shadow: 0 2px 8px rgba(0,0,0,.45);
+    opacity: 0; transition: opacity .6s ease;
+  }
+  .stocking.waiting .tap-hint { opacity: 1; animation: hint-pulse 1.6s ease-in-out .6s infinite; }
+  @keyframes sway {
+    0%,100% { transform: translate(-50%, -30%) rotate(0); }
+    25% { transform: translate(-50%, -30%) rotate(-2.5deg); }
+    75% { transform: translate(-50%, -30%) rotate(2.5deg); }
+  }
+  @keyframes hint-pulse {
+    0%,100% { transform: translateX(-50%) scale(1); }
+    50% { transform: translateX(-50%) scale(1.07); }
+  }
 
   @keyframes drop-in {
     from { transform: translate(-50%, -160%) rotate(-8deg); opacity: 0; }
@@ -348,7 +370,7 @@
 
 <main class="stage">
   <!-- Strumpan -->
-  <div class="stocking" id="stocking" aria-hidden="true">
+  <div class="stocking" id="stocking" role="button" aria-label="Tryck på strumpan för att ta fram kalendern">
     <svg viewBox="0 0 220 280" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <pattern id="stripe" width="8" height="8" patternUnits="userSpaceOnUse">
@@ -648,6 +670,31 @@
     const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
     await Promise.all([wait(1000), Promise.race([fonts, wait(1500)])]);   // strumpan landar
     if (introDone) return;
+
+    // Vänta tills strumpan trycks på (mus, finger eller Enter/mellanslag)
+    const hint = document.createElement("div");
+    hint.className = "tap-hint";
+    hint.textContent = "Tryck på strumpan ✨";
+    stocking.appendChild(hint);
+    stocking.tabIndex = 0;
+    stocking.classList.add("waiting");
+    await new Promise(resolve => {
+      const go = e => {
+        if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+        e.preventDefault();
+        stocking.removeEventListener("click", go);
+        stocking.removeEventListener("keydown", go);
+        resolve();
+      };
+      stocking.addEventListener("click", go);
+      stocking.addEventListener("keydown", go);
+    });
+    if (introDone) return;
+    hint.remove();
+    stocking.removeAttribute("tabindex");
+    stocking.removeAttribute("role");
+    stocking.setAttribute("aria-hidden", "true");
+    stocking.classList.remove("waiting");
     stocking.classList.add("wiggle");
     await wait(900);
     if (introDone) return;
