@@ -584,43 +584,6 @@
       <path d="M44 70 L44 80 L46 78 L48 80 L48 70 Z" fill="url(#bkGold)"/>
     </svg>`;
 
-  // Digital stektermometer (egen ritning): display på en röd enhet, sladd och stålsond
-  const THERMO_SVG = `
-    <svg viewBox="0 0 64 84" aria-hidden="true">
-      <defs>
-        <linearGradient id="thBody" x1="0" x2="1" y1="0" y2="1">
-          <stop offset="0" stop-color="#d42a43"/><stop offset="1" stop-color="#9e0f26"/>
-        </linearGradient>
-        <linearGradient id="thSteel" x1="0" x2="1">
-          <stop offset="0" stop-color="#8d949b"/><stop offset=".45" stop-color="#f1f3f5"/><stop offset="1" stop-color="#9aa1a8"/>
-        </linearGradient>
-        <linearGradient id="thLcd" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stop-color="#d6e2c4"/><stop offset="1" stop-color="#b9c9a3"/>
-        </linearGradient>
-      </defs>
-      <ellipse cx="34" cy="80" rx="24" ry="3" fill="#000" opacity=".13"/>
-      <!-- sladd -->
-      <path d="M28 45 C28 55 13 50 13 58 C13 63 17 66 20.4 63.4" stroke="#2b2b2b" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-      <!-- sond: handtag och stålspets -->
-      <g transform="rotate(-55 27 68)">
-        <rect x="23.5" y="60" width="7" height="12" rx="2.5" fill="#2b2b2b"/>
-        <rect x="24.5" y="61" width="1.6" height="10" rx=".8" fill="#fff" opacity=".18"/>
-        <rect x="25.9" y="71.5" width="2.2" height="21" fill="url(#thSteel)"/>
-        <path d="M25.9 92.5 L27 96 L28.1 92.5 Z" fill="#9aa1a8"/>
-      </g>
-      <!-- enheten -->
-      <rect x="12" y="5" width="40" height="41" rx="9" fill="url(#thBody)"/>
-      <rect x="13.5" y="6.5" width="37" height="10" rx="5" fill="#fff" opacity=".1"/>
-      <rect x="16.5" y="11" width="31" height="17" rx="2.5" fill="#5c0815"/>
-      <rect x="18" y="12.5" width="28" height="14" rx="1.5" fill="url(#thLcd)"/>
-      <text x="31" y="23.8" text-anchor="middle" font-family="'Courier New', monospace" font-weight="700" font-size="10" fill="#1f2a1a">72°</text>
-      <text x="43" y="17.6" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="3.6" fill="#1f2a1a">C</text>
-      <circle cx="24" cy="37" r="3.6" fill="#fbf4ea"/><circle cx="40" cy="37" r="3.6" fill="#fbf4ea"/>
-      <path d="M22.6 37 h2.8 M24 35.6 v2.8" stroke="#9e0f26" stroke-width=".9" stroke-linecap="round"/>
-      <path d="M38.6 37 h2.8" stroke="#9e0f26" stroke-width=".9" stroke-linecap="round"/>
-      <circle cx="32" cy="41.5" r="1" fill="#fbf4ea" opacity=".7"/>
-    </svg>`;
-
   const DOORS = [
     {
       n: 1, iso: "2026-11-29", date: "29 nov", style: "felt-red",
@@ -662,7 +625,8 @@
       // Efter dagen: bild på termometern, samma storlek som örhängena
       passedClass: "photo",
       passedInside: `
-        <div class="pic">${THERMO_SVG}</div>
+        <img src="bilder/lucka3-termometer.jpg"
+             alt="Digital stektermometer med LCD-display">
         <div class="label">{rubrik}</div>
         <div class="small">Digital stektermometer 🍖</div>`
     },
