@@ -212,10 +212,77 @@
     line-height: 1.2; font-weight: 700; color: #2b1d14;
   }
   .inside .small { font-size: clamp(.6rem, 2.8vw, .9rem); font-size: clamp(.6rem, 7cqi, .9rem); color: #6b5644; margin-top: 6px; }
-  .inside .riddle {
-    font-family: "Fraunces", Georgia, serif; font-style: italic; font-weight: 600;
-    font-size: clamp(.55rem, 2.4vw, 1rem); font-size: clamp(.55rem, 6cqi, 1rem);
-    line-height: 1.4; color: #2b1d14; margin: 8px 0 2px;
+  /* Pergamentrullen i luckan */
+  .inside .scroll-btn {
+    display: block; padding: 0; border: 0; background: none; cursor: pointer;
+    width: 12vw; width: 30cqi; margin-bottom: 1.2vw; margin-bottom: 3cqi;
+    -webkit-tap-highlight-color: transparent;
+    animation: scroll-nudge 2.4s ease-in-out 1s infinite;
+  }
+  .inside .scroll-btn svg { display: block; width: 100%; height: auto; }
+  .inside .scroll-btn:focus-visible { outline: 3px solid var(--red); outline-offset: 4px; border-radius: 8px; }
+  @keyframes scroll-nudge {
+    0%, 70%, 100% { transform: rotate(0) scale(1); }
+    78% { transform: rotate(-6deg) scale(1.06); }
+    86% { transform: rotate(5deg) scale(1.06); }
+    94% { transform: rotate(-2deg) scale(1.02); }
+  }
+
+  /* Den utrullade pergamentrullen */
+  .scroll-modal {
+    position: fixed; inset: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(0,0,0,.6);
+    opacity: 0; pointer-events: none; transition: opacity .3s ease;
+  }
+  .scroll-modal.show { opacity: 1; pointer-events: auto; cursor: pointer; }
+  .parchment {
+    width: min(84vw, 440px);
+    display: flex; flex-direction: column;
+    filter: drop-shadow(0 18px 30px rgba(0,0,0,.5));
+  }
+  .roller {
+    position: relative; z-index: 1; height: 18px; margin: 0 -10px; border-radius: 9px;
+    background: linear-gradient(#b07c48, #6b4423 60%, #8a5a30);
+  }
+  .roller::before, .roller::after {
+    content: ""; position: absolute; top: -4px; width: 14px; height: 26px; border-radius: 7px;
+    background: linear-gradient(90deg, #4a2f16, #7a5230, #4a2f16);
+  }
+  .roller::before { left: -10px; }
+  .roller::after { right: -10px; }
+  .paper {
+    margin: -9px 4px; max-height: 0; overflow: hidden;
+    background:
+      radial-gradient(circle at 20% 30%, rgba(185,143,85,.18), transparent 40%),
+      radial-gradient(circle at 80% 75%, rgba(185,143,85,.2), transparent 45%),
+      #f4e4c1;
+    box-shadow: inset 0 0 28px rgba(120,80,30,.35);
+    transition: max-height 1.1s cubic-bezier(.45,0,.2,1);
+  }
+  .scroll-modal.unrolled .paper { max-height: calc(100vh - 80px); max-height: calc(100dvh - 80px); overflow-y: auto; }
+  .paper .inner {
+    padding: 26px 24px 20px; text-align: center; color: #3b2814;
+    font-family: "Fraunces", Georgia, serif;
+  }
+  .paper h2 {
+    margin: 0 0 12px; font-family: "Nunito", system-ui, sans-serif;
+    font-size: .8rem; letter-spacing: 2px; text-transform: uppercase; color: var(--red);
+  }
+  .paper .riddle-big {
+    font-style: italic; font-weight: 600; line-height: 1.55;
+    font-size: clamp(1.02rem, 4.4vw, 1.4rem);
+  }
+  .paper .sign { margin-top: 14px; font-size: .95rem; color: #7a5a3a; }
+  .paper .tapclose { margin-top: 12px; font-family: "Nunito", system-ui, sans-serif; font-size: .75rem; color: #a08260; }
+  @media (orientation: landscape) and (max-height: 500px) {
+    .paper .inner { padding: 16px 22px 12px; }
+    .paper .riddle-big { font-size: 1rem; line-height: 1.45; }
+    .paper h2 { margin-bottom: 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .paper { transition: none; }
+    .inside .scroll-btn { animation: none; }
   }
   .placeholder {
     width: 100%; height: 100%;
@@ -482,6 +549,22 @@
 
 <div class="toast" id="toast" role="status"></div>
 
+<!-- Pergamentrullen som vecklas ut med gåtan -->
+<div class="scroll-modal" id="scrollModal" role="dialog" aria-modal="true" aria-labelledby="scrollTitle">
+  <div class="parchment">
+    <div class="roller"></div>
+    <div class="paper">
+      <div class="inner">
+        <h2 id="scrollTitle">Dagens gåta</h2>
+        <div class="riddle-big" id="scrollText"></div>
+        <div class="sign" id="scrollSign"></div>
+        <div class="tapclose">tryck för att rulla ihop</div>
+      </div>
+    </div>
+    <div class="roller"></div>
+  </div>
+</div>
+
 <!-- "Nä nä nä!" när man trycker på en låst lucka -->
 <div class="nope" id="nope" role="alertdialog" aria-modal="true" aria-labelledby="nopeWhen">
   <div class="term">
@@ -584,6 +667,38 @@
       <path d="M44 70 L44 80 L46 78 L48 80 L48 70 Z" fill="url(#bkGold)"/>
     </svg>`;
 
+  // Hoprullad pergamentrulle med rött band och vaxsigill
+  const SCROLL_SVG = `
+    <svg viewBox="0 0 64 84" aria-hidden="true">
+      <defs>
+        <linearGradient id="scPaper" x1="0" x2="1">
+          <stop offset="0" stop-color="#c9a36a"/><stop offset=".3" stop-color="#f6e7c4"/>
+          <stop offset=".65" stop-color="#ecd5a4"/><stop offset="1" stop-color="#b98f55"/>
+        </linearGradient>
+        <radialGradient id="scSeal" cx=".4" cy=".35" r=".7">
+          <stop offset="0" stop-color="#e0384f"/><stop offset="1" stop-color="#8a0c20"/>
+        </radialGradient>
+      </defs>
+      <ellipse cx="32" cy="80" rx="20" ry="3" fill="#000" opacity=".13"/>
+      <g transform="rotate(-14 32 42)">
+        <rect x="19" y="9" width="26" height="66" rx="2" fill="url(#scPaper)"/>
+        <!-- ändarna, med spiralen synlig -->
+        <ellipse cx="32" cy="9" rx="13" ry="4" fill="#f3e2bb" stroke="#b98f55" stroke-width=".8"/>
+        <ellipse cx="33" cy="9" rx="7" ry="2.1" fill="none" stroke="#c9a36a" stroke-width=".7"/>
+        <ellipse cx="33.5" cy="9" rx="3" ry=".9" fill="#b98f55"/>
+        <path d="M19 75 a13 4 0 0 0 26 0" fill="#c9a36a"/>
+        <!-- lite fläckar -->
+        <circle cx="25" cy="25" r="1.4" fill="#b98f55" opacity=".35"/>
+        <circle cx="39" cy="62" r="1.8" fill="#b98f55" opacity=".3"/>
+        <!-- band och sigill -->
+        <rect x="19" y="39" width="26" height="6" fill="#c4122f"/>
+        <path d="M30 46 L26 60 L29 58 L31 61 Z M34 46 L38 60 L35 58 L33 61 Z" fill="#a50f27"/>
+        <circle cx="32" cy="42" r="6.5" fill="url(#scSeal)"/>
+        <circle cx="32" cy="42" r="4.4" fill="none" stroke="#6e0818" stroke-width=".7" opacity=".7"/>
+        <path d="M32 38.8 l.95 2 2.2.3-1.6 1.5.4 2.2-1.95-1.05-1.95 1.05.4-2.2-1.6-1.5 2.2-.3z" fill="#f3d98b"/>
+      </g>
+    </svg>`;
+
   const DOORS = [
     {
       n: 1, iso: "2026-11-29", date: "29 nov", style: "felt-red",
@@ -612,16 +727,16 @@
     {
       n: 3, iso: "2026-12-13", date: "13 dec", style: "felt-cream",
       // På dagen: en gåta – presenten ligger i ugnen
+      // En hoprullad pergamentrulle; tryck på den så vecklas gåtan ut i stort format
       inside: `
+        <button class="scroll-btn" type="button" data-door="3" aria-label="Öppna gåtan">${SCROLL_SVG}</button>
         <div class="label">{rubrik}</div>
-        <div class="small">Lös gåtan så hittar du den 🕵️</div>
-        <div class="riddle">
-          Jag har en lucka men är ingen kalender,<br>
-          jag gör skinkan gyllene i alla kanter.<br>
-          Idag har jag gömt något åt dig, min vän –<br>
-          titta in i mig, men slå inte på mig än!
-        </div>
-        <div class="small">{halsning} 🎄</div>`,
+        <div class="small">Tryck på rullen 📜</div>`,
+      riddle: `
+        Jag har en lucka men är ingen kalender,<br>
+        jag gör skinkan gyllene i alla kanter.<br>
+        Idag har jag gömt något åt dig, min vän –<br>
+        titta in i mig, men slå inte på mig än!`,
       // Efter dagen: bild på termometern, samma storlek som örhängena
       passedClass: "photo",
       passedInside: `
@@ -950,6 +1065,32 @@
     if (nopeOpener && nopeOpener.focus) nopeOpener.focus({ preventScroll: true });
   }
   nopeEl.addEventListener("click", closeNope);
+
+  // Pergamentrullen: tryck på rullen i luckan så vecklas gåtan ut
+  const scrollModal = document.getElementById("scrollModal");
+  let scrollOpener, scrollTimer;
+  document.addEventListener("click", e => {
+    const btn = e.target.closest && e.target.closest(".scroll-btn");
+    if (!btn) return;
+    const d = DOORS.find(x => x.n === +btn.dataset.door);
+    if (!d || !d.riddle) return;
+    clearTimeout(scrollTimer);
+    scrollOpener = btn;
+    document.getElementById("scrollText").innerHTML = d.riddle;
+    document.getElementById("scrollSign").textContent = `Glad ${ADVENT_NAME[d.n]} advent! 🎄`;
+    scrollModal.classList.add("show");
+    void scrollModal.offsetWidth;
+    scrollModal.classList.add("unrolled");
+    scrollModal.tabIndex = -1; scrollModal.focus({ preventScroll: true });
+  });
+  function closeScroll() {
+    if (!scrollModal.classList.contains("show")) return;
+    scrollModal.classList.remove("unrolled");            // rullas ihop först
+    scrollTimer = setTimeout(() => scrollModal.classList.remove("show"), reduce ? 0 : 700);
+    if (scrollOpener) scrollOpener.focus({ preventScroll: true });
+  }
+  scrollModal.addEventListener("click", closeScroll);
+  addEventListener("keydown", e => { if (e.key === "Escape") closeScroll(); });
   addEventListener("keydown", e => { if (e.key === "Escape") closeNope(); });
 
   function confetti(el) {
