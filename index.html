@@ -241,28 +241,37 @@
     display: flex; flex-direction: column;
     filter: drop-shadow(0 18px 30px rgba(0,0,0,.5));
   }
+  /* Hoprullat pergament överst och nederst, med mörka spiraländar */
   .roller {
-    position: relative; z-index: 1; height: 18px; margin: 0 -10px; border-radius: 9px;
-    background: linear-gradient(#b07c48, #6b4423 60%, #8a5a30);
+    position: relative; z-index: 1; height: 34px; margin: 0 4px; border-radius: 15px / 17px;
+    background:
+      linear-gradient(180deg, #6e421b 0%, #b8864a 16%, #ecd5a0 40%, #f3e1b3 50%, #dcbb7f 66%, #a7743c 86%, #5a3615 100%);
+    box-shadow: inset 0 -3px 5px rgba(60,30,8,.35), inset 0 2px 3px rgba(255,240,205,.35);
   }
   .roller::before, .roller::after {
-    content: ""; position: absolute; top: -4px; width: 14px; height: 26px; border-radius: 7px;
-    background: linear-gradient(90deg, #4a2f16, #7a5230, #4a2f16);
+    content: ""; position: absolute; top: 0; width: 15px; height: 34px; border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 50%,
+      #3a210c 0 14%, #9a6a33 15% 28%, #5a3615 29% 40%, #b8864a 41% 58%, #6e421b 59% 72%, #c79a5e 73%);
+    box-shadow: 0 0 3px rgba(40,20,5,.5);
   }
-  .roller::before { left: -10px; }
-  .roller::after { right: -10px; }
+  .roller::before { left: -6px; }
+  .roller::after { right: -6px; }
+  /* Själva arket: ljusare mitt, brända kanter och rivna sidor */
   .paper {
-    margin: -9px 4px; max-height: 0; overflow: hidden;
+    margin: -14px 14px; max-height: 0; overflow: hidden;
     background:
-      radial-gradient(circle at 20% 30%, rgba(185,143,85,.18), transparent 40%),
-      radial-gradient(circle at 80% 75%, rgba(185,143,85,.2), transparent 45%),
-      #f4e4c1;
-    box-shadow: inset 0 0 28px rgba(120,80,30,.35);
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .27 0 0 0 0 .1 0 0 0 .28 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+      radial-gradient(ellipse at 50% 45%, #f7e9c6 0%, #eed6a2 50%, #d2a666 80%, #a7743c 100%);
+    box-shadow: inset 0 0 45px rgba(95,52,14,.55);
+    clip-path: polygon(2% 0, 0 4%, 2.5% 9%, .5% 14%, 3% 20%, 0 26%, 2% 31%, 3.5% 37%, .5% 43%, 2.5% 49%,
+      0 55%, 3% 61%, 1% 67%, 3.5% 73%, .5% 79%, 2.5% 85%, 0 91%, 2% 96%, 1% 100%,
+      99% 100%, 100% 95%, 97% 89%, 99.5% 83%, 97.5% 77%, 100% 71%, 96.5% 65%, 99% 59%, 97% 53%,
+      100% 47%, 98% 41%, 96.5% 35%, 99.5% 29%, 97% 23%, 100% 17%, 98% 11%, 99.5% 5%, 98% 0);
     transition: max-height 1.1s cubic-bezier(.45,0,.2,1);
   }
   .scroll-modal.unrolled .paper { max-height: calc(100vh - 80px); max-height: calc(100dvh - 80px); overflow-y: auto; }
   .paper .inner {
-    padding: 26px 18px 20px; text-align: center; color: #3b2814;
+    padding: 32px 26px 28px; text-align: center; color: #3b2814;
     font-family: "Fraunces", Georgia, serif;
   }
   .paper h2 {
