@@ -200,7 +200,7 @@
   .inside.photo .label { margin-bottom: 0.4vw; margin-bottom: 1cqi; }
   .inside.photo .small {
     margin-top: 0; min-height: 2.5em; line-height: 1.25;
-    display: flex; align-items: flex-start; justify-content: center;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
   }
   .inside .label {
     font-size: clamp(.55rem, 2.4vw, .8rem); font-size: clamp(.55rem, 6cqi, .8rem); text-transform: uppercase; letter-spacing: 1.5px;
@@ -220,10 +220,10 @@
     animation: scroll-nudge 2.4s ease-in-out 1s infinite;
   }
   .inside .scroll-btn.reread {
-    width: auto; margin: .6vw 0 0; margin: 1.5cqi 0 0; animation: none;
-    font: italic 600 clamp(.6rem, 2.8vw, .9rem) "Fraunces", Georgia, serif;
-    font-size: clamp(.6rem, 7cqi, .9rem);
-    color: var(--red); text-decoration: none;
+    width: auto; margin: 0; animation: none; line-height: 1.25;
+    font: italic 500 clamp(.5rem, 2.2vw, .72rem) "Fraunces", Georgia, serif;
+    font-size: clamp(.5rem, 5.5cqi, .72rem);
+    color: #a8473c; text-decoration: none; opacity: .85;
   }
   .inside .scroll-btn svg { display: block; width: 100%; height: auto; }
   .inside .scroll-btn:focus-visible { outline: 3px solid var(--red); outline-offset: 4px; border-radius: 8px; }
@@ -762,8 +762,8 @@
         <img src="bilder/lucka3-termometer.jpg?v=2"
              alt="Digital stektermometer med LCD-display">
         <div class="label">{rubrik}</div>
-        <div class="small">Digital stektermometer 🍖</div>
-        <button class="scroll-btn reread" type="button" data-door="3">📜 Läs gåtan igen</button>`
+        <div class="small"><span>Digital stektermometer 🍖</span>
+          <button class="scroll-btn reread" type="button" data-door="3">📜 Läs gåtan igen</button></div>`
     },
     { n: 4, iso: "2026-12-20", date: "20 dec", style: "felt-red",   inside: "" },
   ];
