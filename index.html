@@ -219,6 +219,12 @@
     -webkit-tap-highlight-color: transparent;
     animation: scroll-nudge 2.4s ease-in-out 1s infinite;
   }
+  .inside .scroll-btn.reread {
+    width: auto; margin: .6vw 0 0; margin: 1.5cqi 0 0; animation: none;
+    font: italic 600 clamp(.6rem, 2.8vw, .9rem) "Fraunces", Georgia, serif;
+    font-size: clamp(.6rem, 7cqi, .9rem);
+    color: var(--red); text-decoration: underline; text-underline-offset: 3px;
+  }
   .inside .scroll-btn svg { display: block; width: 100%; height: auto; }
   .inside .scroll-btn:focus-visible { outline: 3px solid var(--red); outline-offset: 4px; border-radius: 8px; }
   @keyframes scroll-nudge {
@@ -756,7 +762,8 @@
         <img src="bilder/lucka3-termometer.jpg?v=2"
              alt="Digital stektermometer med LCD-display">
         <div class="label">{rubrik}</div>
-        <div class="small">Digital stektermometer 🍖</div>`
+        <div class="small">Digital stektermometer 🍖</div>
+        <button class="scroll-btn reread" type="button" data-door="3">📜 Läs gåtan igen</button>`
     },
     { n: 4, iso: "2026-12-20", date: "20 dec", style: "felt-red",   inside: "" },
   ];
