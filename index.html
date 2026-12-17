@@ -187,6 +187,9 @@
   .inside img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
   .inside .gift-svg { display: block; width: 9.6vw; width: 24cqi; margin-bottom: 1.2vw; margin-bottom: 3cqi; }
   .inside .gift-svg svg { display: block; width: 100%; height: auto; }
+  /* Vagabond-tidningen i lucka 4 får vara större, ungefär som örhängena */
+  .inside .gift-svg.mag { width: 15.2vw; width: 38cqi; margin-bottom: 2vw; margin-bottom: 5cqi; }
+  .inside.photo .pic.mag svg { height: 72%; max-width: 75%; }
   .inside.photo { background: #fff; padding: 2.4vw 2.4vw 2.8vw; padding: 6cqi 6cqi 7cqi; justify-content: space-between; }
   .inside.photo img { flex: 1 1 auto; min-height: 0; width: 100%; object-fit: contain; border-radius: 0; }
   .inside.photo .pic {
@@ -812,13 +815,13 @@
     {
       n: 4, iso: "2026-12-20", date: "20 dec", style: "felt-red",
       inside: `
-        <span class="gift-svg">${MAG_SVG}</span>
+        <span class="gift-svg mag">${MAG_SVG}</span>
         <div class="label">{rubrik}</div>
         <div class="big">En prenumeration på Vagabond</div>
         <div class="small">{halsning} ✈️</div>`,
       passedClass: "photo",
       passedInside: `
-        <div class="pic">${MAG_SVG}</div>
+        <div class="pic mag">${MAG_SVG}</div>
         <div class="label">{rubrik}</div>
         <div class="small">Prenumeration på Vagabond ✈️</div>`
     },
