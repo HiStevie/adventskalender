@@ -243,7 +243,7 @@
     -webkit-tap-highlight-color: transparent;
     animation: scroll-nudge 2.4s ease-in-out 1s infinite;
   }
-  .inside .mag-btn .gift-svg { margin-bottom: 0; filter: blur(3px); filter: blur(1.6cqi); }
+  .inside .mag-btn .gift-svg { width: 19vw; width: 48cqi; margin-bottom: 0; filter: blur(3px); filter: blur(1.6cqi); }
   .inside .mag-btn { margin-bottom: 2vw; margin-bottom: 5cqi; }
   .inside .mag-btn:focus-visible { outline: 3px solid var(--red); outline-offset: 4px; border-radius: 8px; }
 
@@ -255,10 +255,12 @@
     opacity: 0; pointer-events: none; transition: opacity .3s ease;
   }
   .mag-modal.show { opacity: 1; pointer-events: auto; cursor: pointer; }
-  .mag-stage { display: flex; flex-direction: column; align-items: center; gap: 22px; }
-  .mag-book {
+  .mag-stage {
+    display: flex; flex-direction: column; align-items: center; gap: 22px;
     --w: min(44vw, 290px, calc((100vh - 170px) * .714));
     --w: min(44vw, 290px, calc((100dvh - 170px) * .714));
+  }
+  .mag-book {
     position: relative; width: var(--w); aspect-ratio: 50 / 70;
     perspective: 1800px;
     transform: scale(.35); transition: transform .55s cubic-bezier(.2,.9,.25,1.1);
