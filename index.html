@@ -255,18 +255,24 @@
     opacity: 0; pointer-events: none; transition: opacity .3s ease;
   }
   .mag-modal.show { opacity: 1; pointer-events: auto; cursor: pointer; }
+  /* --wc: bredd när tidningen är stängd, --w: bredd per sida när den är uppslagen.
+     Storleken sätts med riktig bredd (inte scale) så att den blir skarp även stor. */
   .mag-stage {
     display: flex; flex-direction: column; align-items: center; gap: 22px;
-    --w: min(44vw, 290px, calc((100vh - 170px) * .714));
-    --w: min(44vw, 290px, calc((100dvh - 170px) * .714));
+    --w: min(46vw, 300px, calc((100vh - 150px) * .714));
+    --w: min(46vw, 300px, calc((100dvh - 150px) * .714));
+    --wc: min(78vw, 370px, calc((100vh - 150px) * .714));
+    --wc: min(78vw, 370px, calc((100dvh - 150px) * .714));
   }
   .mag-book {
-    position: relative; width: var(--w); aspect-ratio: 50 / 70;
+    position: relative; width: var(--wc); aspect-ratio: 50 / 70;
     perspective: 1800px;
-    transform: scale(.35); transition: transform .55s cubic-bezier(.2,.9,.25,1.1);
+    transform: scale(.4); opacity: 0;
+    transition: transform .5s cubic-bezier(.2,.9,.25,1.1), opacity .3s ease, width .8s ease;
   }
-  .mag-modal.show .mag-book { transform: scale(1.25); }
-  .mag-modal.open .mag-book { transform: translateX(50%); transition: transform .9s ease; }
+  .mag-modal.show .mag-book { transform: none; opacity: 1; }
+  .mag-modal.open .mag-book { width: var(--w); transform: translateX(50%);
+                              transition: transform .9s ease, width .8s ease; }
   .mag-cover {
     position: absolute; inset: 0; z-index: 2;
     transform-origin: left center; transform-style: preserve-3d;
@@ -300,19 +306,16 @@
     font: 700 1rem "Nunito", system-ui, sans-serif; color: #fff;
     background: var(--red); border: 0; border-radius: 999px; padding: .6em 1.4em;
     box-shadow: 0 6px 18px rgba(0,0,0,.35); cursor: pointer;
-    transition: opacity .3s ease; margin-top: calc(var(--w) * .175 + 6px);
+    transition: opacity .3s ease;
     animation: mag-pulse 1.6s ease-in-out .8s infinite;
   }
-  .mag-modal .tapclose { font: .75rem "Nunito", system-ui, sans-serif; color: #e9dcc6; opacity: 0; transition: opacity .3s ease; margin-top: -10px; }
+  .mag-modal .tapclose { font: .75rem "Nunito", system-ui, sans-serif; color: #e9dcc6; opacity: 0; transition: opacity .3s ease;
+                       position: absolute; left: 0; right: 0; bottom: max(18px, env(safe-area-inset-bottom)); text-align: center; }
   @keyframes mag-pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.07); } }
   .mag-modal.open .mag-open { opacity: 0; pointer-events: none; }
   .mag-modal.open .tapclose { opacity: 1; transition-delay: .9s; }
   @media (max-aspect-ratio: 3/4) {
-    .mag-modal.show .mag-book { transform: scale(1.6); }
-    .mag-modal.show.open .mag-book { transform: translateX(50%); }
-    .mag-stage { gap: 0; }
-    .mag-open { margin-top: calc(var(--w) * .42 + 34px); }
-    .mag-modal .tapclose { margin-top: 18px; }
+    .mag-stage { gap: 18px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .inside .mag-btn, .mag-open { animation: none; }
@@ -1295,7 +1298,10 @@
   const magModal = document.getElementById("magModal");
   let magOpener, magTimer;
   document.getElementById("magFront").innerHTML = MAG_SVG
-    .replace('viewBox="0 0 64 84"', 'viewBox="6 3 50 70" preserveAspectRatio="none"')
+    .replace(/<ellipse cx="33" cy="79"[^>]*>/, "")
+    .replace(/<!-- sidorna under omslaget -->[\s\S]*?(?=<g clip-path)/, "")
+    .replace('<rect x="6" y="3" width="50" height="70" rx="1.5"/>', '<rect x="6" y="3" width="50" height="70"/>')
+    .replace('viewBox="0 0 64 84"', 'viewBox="6.15 3.15 49.7 69.7" preserveAspectRatio="xMidYMid slice"')
     .replace(/mg(Sky|Sea|Sand|Cloud|Clip)/g, "mgM$1");
   document.addEventListener("click", e => {
     const btn = e.target.closest && e.target.closest("[data-mag]");
