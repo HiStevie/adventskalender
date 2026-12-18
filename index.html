@@ -309,8 +309,10 @@
   .mag-modal.open .tapclose { opacity: 1; transition-delay: .9s; }
   @media (max-aspect-ratio: 3/4) {
     .mag-modal.show .mag-book { transform: scale(1.6); }
+    .mag-modal.show.open .mag-book { transform: translateX(50%); }
     .mag-stage { gap: 0; }
-    .mag-open { margin-top: calc(var(--w) * .42 + 18px); }
+    .mag-open { margin-top: calc(var(--w) * .42 + 34px); }
+    .mag-modal .tapclose { margin-top: 18px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .inside .mag-btn, .mag-open { animation: none; }
