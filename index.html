@@ -252,9 +252,10 @@
     position: fixed; inset: 0; z-index: 20;
     display: flex; align-items: center; justify-content: center;
     background: rgba(0,0,0,.65);
-    opacity: 0; pointer-events: none; transition: opacity .3s ease;
+    opacity: 0; pointer-events: none; visibility: hidden;
+    transition: opacity .3s ease, visibility 0s linear .9s;
   }
-  .mag-modal.show { opacity: 1; pointer-events: auto; cursor: pointer; }
+  .mag-modal.show { opacity: 1; pointer-events: auto; cursor: pointer; visibility: visible; transition: opacity .3s ease; }
   /* --wc: bredd när tidningen är stängd, --w: bredd per sida när den är uppslagen.
      Storleken sätts med riktig bredd (inte scale) så att den blir skarp även stor. */
   .mag-stage {
