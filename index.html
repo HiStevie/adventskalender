@@ -259,7 +259,8 @@
   }
   .mag-modal.show { opacity: 1; pointer-events: auto; cursor: pointer; visibility: visible; transition: opacity .3s ease; }
   /* --wc: bredd när tidningen är stängd, --w: bredd per sida när den är uppslagen.
-     Storleken sätts med riktig bredd (inte scale) så att den blir skarp även stor. */
+     Tidningen ritas alltid i den stora storleken (--wc) och skalas ner som en helhet när den
+     slås upp (--k = w/wc, sätts i JS). Då är den skarp, och texten följer med sidorna. */
   .mag-stage {
     display: flex; flex-direction: column; align-items: center; gap: 22px;
     --w: min(46vw, 300px, calc((100vh - 150px) * .714));
@@ -271,11 +272,12 @@
     position: relative; width: var(--wc); aspect-ratio: 50 / 70;
     perspective: 1800px;
     transform: scale(.4); opacity: 0;
-    transition: transform .5s cubic-bezier(.2,.9,.25,1.1), opacity .3s ease, width .8s ease;
+    transition: transform .5s cubic-bezier(.2,.9,.25,1.1), opacity .3s ease;
   }
   .mag-modal.show .mag-book { transform: none; opacity: 1; }
-  .mag-modal.open .mag-book { width: var(--w); transform: translateX(50%);
-                              transition: transform .9s ease, width .8s ease; }
+  .mag-modal.open .mag-book { transform: translateX(calc(var(--w) / 2)) scale(var(--k, .6)); }
+  .mag-modal.open .mag-book, .mag-modal.closing .mag-book { transition: transform .9s ease; }
+  .mag-ruler { position: absolute; visibility: hidden; width: var(--w); height: 0; }
   .mag-cover {
     position: absolute; inset: 0; z-index: 2;
     transform-origin: left center; transform-style: preserve-3d;
@@ -294,11 +296,10 @@
     box-shadow: 0 14px 40px rgba(0,0,0,.45);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     text-align: center; color: #23343f;
-    font-size: calc(var(--w) * .062);
+    font-size: calc(var(--wc) * .062);
   }
   .mag-cover .back.mag-page { background: linear-gradient(90deg, #f3eee3, #fffdf8 70%, #fbf8f1); }
-  /* texten har alltid den uppslagna sidans bredd, så raderna bryts inte om medan tidningen öppnas och stängs */
-  .mag-text { flex: none; width: calc(var(--w) * .8); }
+  .mag-text { flex: none; width: calc(var(--wc) * .8); }
   .mag-page .kicker { font: 800 .8em/1 "Nunito", system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #1f9e96; }
   .mag-page .masthead { font: 900 1.9em/1 Impact, "Arial Black", sans-serif; color: #4ccbc0; letter-spacing: .02em; margin: .25em 0 .5em; }
   .mag-page .emoji { font-size: 2.6em; line-height: 1.15; margin-bottom: .3em; }
@@ -678,6 +679,7 @@
 <!-- Lucka 4: förstorad tidning som slås upp -->
 <div class="mag-modal" id="magModal" role="dialog" aria-modal="true" aria-label="Dagens present">
   <div class="mag-stage">
+    <i class="mag-ruler" id="magRuler"></i>
     <div class="mag-book" id="magBook">
       <div class="mag-page"><div class="mag-text">
         <div class="kicker">Dagens present</div>
@@ -1299,6 +1301,10 @@
   // Lucka 4: tryck på den suddiga tidningen så förstoras den, "Öppna mig" slår upp den
   const magModal = document.getElementById("magModal");
   let magOpener, magTimer;
+  const sizeMag = () => magModal.style.setProperty("--k",
+    document.getElementById("magRuler").offsetWidth / document.getElementById("magBook").offsetWidth);
+  sizeMag();
+  addEventListener("resize", sizeMag);
   document.getElementById("magFront").innerHTML = MAG_SVG
     .replace(/<ellipse cx="33" cy="79"[^>]*>/, "")
     .replace(/<!-- sidorna under omslaget -->[\s\S]*?(?=<g clip-path)/, "")
@@ -1310,7 +1316,8 @@
     if (!btn) return;
     clearTimeout(magTimer);
     magOpener = btn;
-    magModal.classList.remove("open");
+    sizeMag();
+    magModal.classList.remove("open", "closing");
     magModal.classList.add("show");
     magModal.tabIndex = -1; magModal.focus({ preventScroll: true });
   });
@@ -1322,7 +1329,8 @@
     if (!magModal.classList.contains("show")) return;
     const wasOpen = magModal.classList.contains("open");
     magModal.classList.remove("open");                   // tidningen stängs först
-    magTimer = setTimeout(() => magModal.classList.remove("show"), reduce || !wasOpen ? 0 : 800);
+    if (wasOpen) magModal.classList.add("closing");
+    magTimer = setTimeout(() => magModal.classList.remove("show", "closing"), reduce || !wasOpen ? 0 : 950);
     if (magOpener) magOpener.focus({ preventScroll: true });
   }
   magModal.addEventListener("click", e => {
