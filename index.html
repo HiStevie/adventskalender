@@ -293,10 +293,12 @@
     background: linear-gradient(90deg, #fbf8f1, #fffdf8 30%, #f3eee3);
     box-shadow: 0 14px 40px rgba(0,0,0,.45);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    text-align: center; padding: 10%; color: #23343f;
+    text-align: center; color: #23343f;
     font-size: calc(var(--w) * .062);
   }
   .mag-cover .back.mag-page { background: linear-gradient(90deg, #f3eee3, #fffdf8 70%, #fbf8f1); }
+  /* texten har alltid den uppslagna sidans bredd, så raderna bryts inte om medan tidningen öppnas och stängs */
+  .mag-text { flex: none; width: calc(var(--w) * .8); }
   .mag-page .kicker { font: 800 .8em/1 "Nunito", system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #1f9e96; }
   .mag-page .masthead { font: 900 1.9em/1 Impact, "Arial Black", sans-serif; color: #4ccbc0; letter-spacing: .02em; margin: .25em 0 .5em; }
   .mag-page .emoji { font-size: 2.6em; line-height: 1.15; margin-bottom: .3em; }
@@ -677,19 +679,19 @@
 <div class="mag-modal" id="magModal" role="dialog" aria-modal="true" aria-label="Dagens present">
   <div class="mag-stage">
     <div class="mag-book" id="magBook">
-      <div class="mag-page">
+      <div class="mag-page"><div class="mag-text">
         <div class="kicker">Dagens present</div>
         <div class="title">En prenumeration på Vagabond till dig min älskling!</div>
         <div class="title">8&nbsp;tidningar så att vi kan drömma oss bort!&nbsp;<span style="color:var(--red)">♥</span></div>
         <div class="sign">Glad fjärde advent! 🎄</div>
-      </div>
+      </div></div>
       <div class="mag-cover">
         <div class="front" id="magFront"></div>
-        <div class="back mag-page">
+        <div class="back mag-page"><div class="mag-text">
           <div class="emoji">✈️🌍</div>
           <div class="masthead">VAGABOND</div>
           <div class="soft">Resdrömmar, smultronställen och tips från hela världen – direkt hem i brevlådan.</div>
-        </div>
+        </div></div>
       </div>
     </div>
     <button class="mag-open" type="button" id="magOpen">Öppna mig 📖</button>
