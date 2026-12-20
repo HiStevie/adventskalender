@@ -205,6 +205,8 @@
     margin-top: 0; min-height: 2.5em; line-height: 1.25;
     display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
   }
+  /* en rad, så att rubriken hamnar på samma höjd som i de andra luckorna */
+  .inside.photo .small .oneline { white-space: nowrap; font-size: .86em; line-height: 1.45; }
   .inside .label {
     font-size: clamp(.55rem, 2.4vw, .8rem); font-size: clamp(.55rem, 6cqi, .8rem); text-transform: uppercase; letter-spacing: 1.5px;
     color: var(--red); font-weight: 700; margin-bottom: 6px;
@@ -955,7 +957,7 @@
       // Efter dagen: bild på termometern, samma storlek som örhängena
       passedClass: "photo",
       passedInside: `
-        <img src="bilder/lucka3-termometer.jpg?v=3"
+        <img src="bilder/lucka3-termometer.jpg?v=4"
              alt="Digital stektermometer med LCD-display">
         <div class="label">{rubrik}</div>
         <div class="small"><span>Digital stektermometer 🍖</span>
@@ -972,7 +974,7 @@
       passedInside: `
         <div class="pic mag">${MAG_SVG}</div>
         <div class="label">{rubrik}</div>
-        <div class="small"><span>Prenumeration på Vagabond ✈️</span>
+        <div class="small"><span class="oneline">Prenumeration på Vagabond ✈️</span>
           <button class="scroll-btn reread" type="button" data-mag>📖 Bläddra i tidningen</button></div>`
     },
   ];
